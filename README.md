@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Flux-Frontiers/corpus_pepys/main/assets/corpuspepys_banner.png" alt="corpus_pepys" width="720"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Flux-Frontiers/corpus_pepys/main/assets/corpuspepys_banner.png">
+    <img src="https://raw.githubusercontent.com/Flux-Frontiers/corpus_pepys/main/assets/corpuspepys_banner_paper.png" alt="corpus_pepys" width="720"/>
+  </picture>
 </p>
 
 [![CI](https://github.com/Flux-Frontiers/corpus_pepys/actions/workflows/ci.yml/badge.svg)](https://github.com/Flux-Frontiers/corpus_pepys/actions/workflows/ci.yml)
