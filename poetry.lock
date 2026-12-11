@@ -840,25 +840,25 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.101.0"
+version = "0.103.0"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = true
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 markers = "extra == \"build\""
 files = [
-    {file = "diary_kg-0.101.0-py3-none-any.whl", hash = "sha256:a9b411f7d89c8b28d47b6a857df93981e978261577f0c24d26cdcd5819df1275"},
-    {file = "diary_kg-0.101.0.tar.gz", hash = "sha256:cd3cd64b6f4ea6014bf0ff86665b34305c6aa4b3711f655bdf596ccdbcdd794c"},
+    {file = "diary_kg-0.103.0-py3-none-any.whl", hash = "sha256:e1f7f60d29dd717fe7bec719cdc731e4b0f970d7b5856a9090c254a3d7744b75"},
+    {file = "diary_kg-0.103.0.tar.gz", hash = "sha256:ddf298ebe19f9b781a35d07a1cfc5430bd3db7c06cbe0baeedd95bb235ea9225"},
 ]
 
 [package.dependencies]
 click = ">=8.1.0,<9"
 doc-kg = ">=0.29.0"
-kgmodule-utils = {version = ">=0.29.0", extras = ["mcp"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
 rich = ">=14.3.3,<15"
-sentence-transformers = ">=5.4.1"
+sentence-transformers = ">=5.4.1,<6"
 spacy = ">=3.8.11,<4"
 
 [package.extras]
@@ -891,20 +891,20 @@ files = [
 
 [[package]]
 name = "doc-kg"
-version = "0.30.0"
+version = "0.31.0"
 description = "A tool to build a semantically searchable knowledge graph from markdown and text documents"
 optional = true
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 markers = "extra == \"build\""
 files = [
-    {file = "doc_kg-0.30.0-py3-none-any.whl", hash = "sha256:6ec17b3cace5f823a6b10e2d9de26c36fecfc5d972cba8581c96de5ac128f3d1"},
-    {file = "doc_kg-0.30.0.tar.gz", hash = "sha256:7e8d5122496ba8743156f7fe3fd0ddb5d669856c1754ce934abe211143649c44"},
+    {file = "doc_kg-0.31.0-py3-none-any.whl", hash = "sha256:f791e167fb1f36e3d17f435707e03524331a49cec457c489928354365819b84a"},
+    {file = "doc_kg-0.31.0.tar.gz", hash = "sha256:971f4ab71888ae15607f3e5756e9f48461931259529da6e868e81cee71d92923"},
 ]
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.29.0", extras = ["mcp", "pdf", "semantic"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "pdf", "semantic"]}
 pyyaml = ">=6.0.0"
 rich = ">=14.3.3,<15"
 tqdm = ">=4.60"
@@ -956,14 +956,14 @@ standard-no-fastapi-cloud-cli = ["email-validator (>=2.0.0)", "fastapi-cli[stand
 
 [[package]]
 name = "filelock"
-version = "4.2.7"
+version = "4.5.0"
 description = "A platform independent file lock."
 optional = false
 python-versions = ">=3.11"
 groups = ["main", "dev"]
 files = [
-    {file = "filelock-4.2.7-py3-none-any.whl", hash = "sha256:d08972bbca2b8767ee552aff877b091dd111ffb1d22de7de885766ea7d719d5e"},
-    {file = "filelock-4.2.7.tar.gz", hash = "sha256:31f6f7e3a8b6f0bd89114d30c5d5218ea1cfb63e5c4aa695b7559314a209bc7f"},
+    {file = "filelock-4.5.0-py3-none-any.whl", hash = "sha256:a8ddb01559ffd4c9c946fca85ab44e6f02510d6274b95a6a6c465644b953fa36"},
+    {file = "filelock-4.5.0.tar.gz", hash = "sha256:1b2ac1aef79147ee7493314a3e2699cf5d84987f18880b3fd6454fbd16c65a7b"},
 ]
 markers = {main = "extra == \"build\""}
 
@@ -1487,14 +1487,14 @@ referencing = ">=0.31.0"
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.31.0"
+version = "0.35.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 files = [
-    {file = "kgmodule_utils-0.31.0-py3-none-any.whl", hash = "sha256:81011c2ea5b9f5821753ce1198ce265e195dfb1fc9e6fc09b22d8e8625c3e3ff"},
-    {file = "kgmodule_utils-0.31.0.tar.gz", hash = "sha256:c398733ec30631f2ce711094e9f367dda43f797b679701d10d01df447996b903"},
+    {file = "kgmodule_utils-0.35.0-py3-none-any.whl", hash = "sha256:d495a6d595a58f5fbad36150e7a32009fb063529adb633b4cedbe2a74b760ebd"},
+    {file = "kgmodule_utils-0.35.0.tar.gz", hash = "sha256:d0a73c6963be478e4c2dabaa21afe8c74bd10eae77616cb49e08f1174f75bb50"},
 ]
 
 [package.dependencies]
@@ -1507,7 +1507,7 @@ openai = {version = ">=1.30.0", optional = true, markers = "extra == \"synthesis
 pillow = {version = ">=13.0.0", optional = true, markers = "extra == \"synthesis\""}
 pymupdf = {version = ">=2.0", optional = true, markers = "extra == \"pdf\""}
 rich = {version = ">=13.0.0,<15.0.0", optional = true, markers = "extra == \"semantic\""}
-sentence-transformers = {version = ">=5.4.1", optional = true, markers = "extra == \"semantic\""}
+sentence-transformers = {version = ">=5.4.1,<6", optional = true, markers = "extra == \"semantic\""}
 sqlite-vec = [
     {version = "0.1.9", optional = true, markers = "extra == \"semantic\""},
     {version = "0.1.9", optional = true, markers = "extra == \"sqlite-vec\""},
@@ -1519,10 +1519,9 @@ transformers = {version = ">=5.5.0,<6", optional = true, markers = "extra == \"s
 ingest = ["firecrawl-anydoc (>=0.1.9)", "pymupdf (>=2.0)"]
 mcp = ["click (>=8.1.0)", "mcp (>=1.23.0,<2)"]
 pdf = ["pymupdf (>=2.0)"]
-semantic = ["numpy (>=1.24.0)", "rich (>=13.0.0,<15.0.0)", "sentence-transformers (>=5.4.1)", "sqlite-vec (==0.1.9)", "torch (>=2.5.1)", "transformers (>=5.5.0,<6)"]
+semantic = ["numpy (>=1.24.0)", "rich (>=13.0.0,<15.0.0)", "sentence-transformers (>=5.4.1,<6)", "sqlite-vec (==0.1.9)", "torch (>=2.5.1)", "transformers (>=5.5.0,<6)"]
 sqlite-vec = ["sqlite-vec (==0.1.9)"]
 synthesis = ["anthropic (>=2.0.0)", "httpx (>=0.27.0)", "openai (>=1.30.0)", "pillow (>=13.0.0)"]
-synthesis-mflux = ["anthropic (>=2.0.0)", "httpx (>=0.27.0)", "mflux (>=0.9.0)", "openai (>=1.30.0)", "pillow (>=13.0.0)"]
 viz = ["pyvis (>=0.3.2)"]
 viz3d = ["numpy (>=1.24.0)"]
 viz3d-qt = ["PyQt5 (>=5.15.0)", "numpy (>=1.24.0)", "pyvista (>=0.44.0)", "quiltwright (>=0.17.0)"]

@@ -15,15 +15,10 @@ The handler is tested against the real stack wherever it is installed:
   handler searches with. Only the embedding model is replaced, by
   :class:`KeywordEmbedder`, so nothing is downloaded and CI needs no torch.
 
-Two modules are faked because they are not installed outside the container
-(``pyproject.toml`` keeps them out on purpose; ``scripts/check_pins.py`` lists
-kg-rag as container-only):
-
-- ``runpod``: the serverless harness. ``handler.py`` only calls
-  ``runpod.serverless.start`` under ``__main__``.
-- ``kg_rag``: ``KGRegistry``/``KGEntry``/``KGKind`` and the sentence-transformer
-  wrapper. The fake registry records what the handler registers, and the
-  embedder is :class:`KeywordEmbedder`.
+One module is faked because it is not installed outside the container:
+``runpod``, the serverless harness. ``handler.py`` only calls
+``runpod.serverless.start`` under ``__main__``. No fleet package is faked, so
+an import the handler needs and a release drops fails here.
 
 The fixture index is built at collection time, before any test imports
 ``handler``, because the handler opens its store at import.
@@ -32,16 +27,16 @@ The fixture index is built at collection time, before any test imports
 from __future__ import annotations
 
 import atexit
-import enum
 import math
 import os
 import shutil
 import sys
 import tempfile
 import types
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+import kg_utils.embedder
 
 # docker/ is not a package; add it to sys.path so `import handler` works.
 _DOCKER_DIR = Path(__file__).parent.parent / "docker"
@@ -204,7 +199,7 @@ os.environ.pop("HANDLER_SECRET", None)
 
 
 # ---------------------------------------------------------------------------
-# Fakes for the two container-only modules
+# Fake for the container-only module
 # ---------------------------------------------------------------------------
 
 
@@ -227,33 +222,6 @@ class _Serverless:
 _module("runpod", serverless=_Serverless)
 
 
-class KGKind(enum.Enum):
-    DIARY = "diary"
-
-
-@dataclass
-class KGEntry:
-    id: str
-    name: str
-    kind: KGKind
-    repo_path: Path
-    venv_path: Path
-    sqlite_path: Path
-    vectors_path: Path | None
-    created_at: Any
-    updated_at: Any
-
-
-@dataclass
-class KGRegistry:
-    db_path: Path
-    entries: list[KGEntry] = field(default_factory=list)
-
-    def register(self, entry: KGEntry) -> None:
-        self.entries.append(entry)
-
-
-_module("kg_rag")
-_module("kg_rag.primitives", KGEntry=KGEntry, KGKind=KGKind)
-_module("kg_rag.registry", KGRegistry=KGRegistry)
-_module("kg_rag._embedders", SentenceTransformerEmbedder=KeywordEmbedder)
+# The embedder is kg_utils' own, and that package is installed: only the class
+# that would download a model is replaced.
+kg_utils.embedder.SentenceTransformerEmbedder = KeywordEmbedder

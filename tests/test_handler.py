@@ -3,7 +3,7 @@
 ``conftest.py`` builds the index in diary-kg's layout, with kg_utils' real
 SqliteVecBackend and a deterministic keyword embedder, so every search here
 runs real sqlite-vec cosine ranking and real SQLite hydration. kg_utils is the installed package;
-only the container-only ``runpod`` and ``kg_rag`` are faked. Tests change the
+only the container-only ``runpod`` is faked. Tests change the
 handler's configuration (its secret, its index path) with ``monkeypatch``,
 and replace a synthesizer only where a test would otherwise call an LLM.
 """
@@ -219,12 +219,6 @@ class TestSemanticSearch:
 
 
 class TestStartup:
-    def test_the_index_is_registered_with_its_vectors(self):
-        (entry,) = handler._registry.entries
-        assert entry.name == "pepys" and entry.kind.name == "DIARY"
-        assert entry.sqlite_path == handler._PEPYS_SQLITE
-        assert entry.vectors_path == handler._PEPYS_VECTORS
-
     def test_the_store_opens_with_every_vector(self):
         assert handler._PEPYS_STORE.count() == PEPYS_INDEX["vectors"]
 

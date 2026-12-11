@@ -60,8 +60,6 @@ from __future__ import annotations
 import os
 import sqlite3
 import time
-import uuid
-from datetime import UTC, datetime
 from pathlib import Path
 
 import runpod
@@ -74,7 +72,6 @@ from kg_utils.worker import handle_aux_ops
 # ---------------------------------------------------------------------------
 
 PEPYS_KG_ROOT = Path(os.environ.get("PEPYS_KG_ROOT", "/workspace/pepys"))
-REGISTRY_PATH = Path("/tmp/pepys_worker/registry.sqlite")
 SYNTH_MAX_K = int(os.environ.get("SYNTH_MAX_K", "12"))
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 HANDLER_SECRET = os.environ.get("HANDLER_SECRET", "")
@@ -101,36 +98,8 @@ _PEPYS_RAG_SYSTEM = (
 # ---------------------------------------------------------------------------
 
 
-def _bootstrap_registry():
-    from kg_rag.primitives import KGEntry, KGKind
-    from kg_rag.registry import KGRegistry
-
-    REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    reg = KGRegistry(db_path=REGISTRY_PATH)
-
-    if not _PEPYS_SQLITE.exists():
-        print(f"[bootstrap] WARNING: Pepys index not found at {_PEPYS_SQLITE}")
-        print("[bootstrap]   Run 'make build-index' then rebuild the image.")
-    else:
-        entry = KGEntry(
-            id=str(uuid.uuid4()),
-            name="pepys",
-            kind=KGKind.DIARY,
-            repo_path=PEPYS_KG_ROOT,
-            venv_path=Path("/usr"),
-            sqlite_path=_PEPYS_SQLITE,
-            vectors_path=_PEPYS_VECTORS if _PEPYS_VECTORS.exists() else None,
-            created_at=datetime.now(UTC),
-            updated_at=datetime.now(UTC),
-        )
-        reg.register(entry)
-        print(f"[bootstrap] registered pepys diary corpus ({_PEPYS_SQLITE})")
-
-    return reg
-
-
 def _make_embedder():
-    from kg_rag._embedders import SentenceTransformerEmbedder
+    from kg_utils.embedder import SentenceTransformerEmbedder
 
     print(f"[startup] loading embedder: {EMBED_MODEL}")
     emb = SentenceTransformerEmbedder(EMBED_MODEL)
@@ -169,8 +138,9 @@ def _open_pepys_store() -> None:
     print(f"[startup] opened Pepys vector store: {_PEPYS_VECTORS} ({n} vectors)")
 
 
-print("[startup] bootstrapping registry ...")
-_registry = _bootstrap_registry()
+if not _PEPYS_SQLITE.exists():
+    print(f"[startup] WARNING: Pepys index not found at {_PEPYS_SQLITE}")
+    print("[startup]   Run 'make build-index' then rebuild the image.")
 
 print("[startup] loading embedder ...")
 _embedder = _make_embedder()
