@@ -121,6 +121,35 @@ data/pepys_enriched_full.txt   (7,282 enriched chunks)
   egsuchanek/corpus-pepys:latest   on Docker Hub
 ```
 
+## Publishing the image
+
+**The security scan is part of every publish.** Dependabot reads the lock
+file, not the image, so it cannot see the Debian packages or anything `pip`
+resolves during the build.
+
+1. Build the image without the cache, and scan it:
+
+   ```bash
+   make rebuild
+   make scan-image
+   ```
+
+2. Fix every finding in the Dockerfile and repeat step 1. The scan lists only
+   vulnerabilities that have a fix. One is a known false alarm: `pip` lists an
+   old setuptools among its bundled packages, but does not include the
+   vulnerable module.
+3. Start the image and run a few searches.
+4. Publish with `make publish-image`. It also builds without the cache, because
+   a cached layer keeps the old packages.
+5. Scan what was pushed, on both platforms:
+
+   ```bash
+   make scan-image SCAN_IMAGE=registry://docker.io/egsuchanek/corpus-pepys:latest
+   ```
+
+   The publish resolves packages again, so it can differ from step 1. If
+   the scan finds something to fix, fix it and publish again.
+
 `make publish-image` builds both platforms and pushes them. Docker Hub keeps
 the image a push replaces, untagged, so the target then deletes it with
 `scripts/prune_hub_image.py`. That needs a Docker Hub personal access token
