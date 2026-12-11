@@ -9,7 +9,7 @@
 # Docker / Apple-container image lifecycle (build, run, prune) for serving it.
 # Run `make` or `make help` for the full target list.
 
-.PHONY: help setup install install-dev reinstall-env install-model check-pins bump-pins build-corpus build-index reindex build build-image build-all rebuild rebuild-all prune kill pull publish-image run stop down logs image-server sdxl-server sdxl-fetch image-server-optional chat chat-container up query serve-llm test lint clean
+.PHONY: help setup install install-dev reinstall-env install-model check-pins bump-pins build-corpus build-index reindex build build-image build-all rebuild rebuild-all scan-image prune kill pull publish-image run stop down logs image-server sdxl-server sdxl-fetch image-server-optional chat chat-container up query serve-llm test lint clean
 
 # Bare `make` prints help rather than installing: a cold `make install` pulls
 # torch + the spaCy stack, which is not what a stray keystroke should trigger.
@@ -172,6 +172,7 @@ help:
 	@echo "  make prune          Remove dangling images / stopped containers / build cache"
 	@echo "  make kill           Force-kill worker/chat containers under every runtime installed"
 	@echo "  make pull           Pull the published image from Docker Hub (no local build needed)"
+	@echo "  make scan-image     List fixable vulnerabilities in the image (run before and after a publish)"
 	@echo "  make publish-image  Build amd64 + arm64 and push to Docker Hub (needs docker login)"
 	@echo "  make run            Start the KGRAG service on http://localhost:8000"
 	@echo "  make up             Worker + chat UI (+ image server where supported)"
@@ -391,6 +392,18 @@ rebuild:
 rebuild-all:
 	@$(MAKE) --no-print-directory build-all BUILD_FLAGS=--no-cache
 
+# Known vulnerabilities that already have a fix, in the image to be published.
+# Run it before a publish on the local image, and after on the pushed one:
+#   make scan-image SCAN_IMAGE=registry://$(REGISTRY_IMAGE):latest
+# Dependabot does not read images. Needs Docker Scout.
+SCAN_IMAGE ?= local://$(IMAGE_NAME):latest
+SCAN_PLATFORMS ?= $(if $(filter registry://%,$(SCAN_IMAGE)),linux/amd64 linux/arm64,linux/$(subst x86_64,amd64,$(shell uname -m)))
+
+scan-image:
+	@for p in $(SCAN_PLATFORMS); do \
+	  docker scout cves --only-fixed --platform $$p $(SCAN_IMAGE) || exit 1; \
+	done
+
 # Hygiene: dangling images, stopped containers, and (Docker only) build cache
 # left behind by repeated build/rebuild runs. Runs under every runtime
 # installed, not just $(RUNTIME) — mirrors build-all, since Docker's and
@@ -590,13 +603,14 @@ pull:
 # driver cannot push an image index. Created once, reused after. The amd64
 # half runs under emulation on Apple Silicon, so it is the slow one. Pushes
 # only: the local $(IMAGE_NAME):latest is left as `make build` made it.
+# --no-cache --pull: a cached layer keeps the old Debian and Python packages.
 publish-image: check-pins setup
 	@test -d .diarykg || (echo "ERROR: .diarykg/ not found — run 'make build-index' first" && exit 1)
 	@docker buildx inspect $(BUILDX_BUILDER) >/dev/null 2>&1 || \
 	  docker buildx create --name $(BUILDX_BUILDER) --driver docker-container >/dev/null
 	@OLD=$$(python3 scripts/prune_hub_image.py digest $(REGISTRY_IMAGE):latest); \
 	docker buildx build --builder $(BUILDX_BUILDER) --platform $(PLATFORMS) \
-	  $(BUILD_FLAGS) -f docker/Dockerfile -t $(REGISTRY_IMAGE):latest --push . && \
+	  --no-cache --pull $(BUILD_FLAGS) -f docker/Dockerfile -t $(REGISTRY_IMAGE):latest --push . && \
 	python3 scripts/prune_hub_image.py prune $(REGISTRY_IMAGE):latest "$$OLD"
 	@docker buildx imagetools inspect $(REGISTRY_IMAGE):latest | grep -E 'Platform:' | grep -v unknown
 

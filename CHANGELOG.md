@@ -7,8 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`make scan-image`** lists the image's known vulnerabilities that have a
+  fix, with Docker Scout. It is now a step before and after every publish
+  (`docs/BUILDING.md`).
+
 ### Changed
 
+- **`make publish-image` builds without the cache**, so a cached layer cannot
+  keep old Debian or Python packages in a published image.
 - **The KG pins move to the current releases:** kgmodule-utils 0.35.0, doc-kg
   0.31.0 and diary-kg 0.103.0, in the lock and the worker image's
   `docker/Dockerfile`. Search results do not change, and the index does not
