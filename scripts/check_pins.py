@@ -74,10 +74,6 @@ PINNED = {
     "kgmodule-utils": "KGMODULE_UTILS_VERSION",
 }
 
-# Installed in the container but not a project dependency, so it has no lock
-# entry to compare against. Reported for visibility, not checked.
-CONTAINER_ONLY = {"kg-rag": "KG_RAG_VERSION"}
-
 PYPI_TIMEOUT = 10
 
 
@@ -191,7 +187,7 @@ def bump_files(targets: dict[str, str]) -> list[str]:
     """
     changes: list[str] = []
     for dist, version in targets.items():
-        arg = {**PINNED, **CONTAINER_ONLY}[dist]
+        arg = PINNED[dist]
         changes += rewrite(
             PYPROJECT,
             # The name may carry an extras marker, and poetry writes the floor
@@ -226,7 +222,7 @@ def bump(targets: dict[str, str], locked: dict[str, str]) -> int:
     for change in changes:
         print(f"  {change}")
 
-    stale = [d for d, v in targets.items() if d in PINNED and locked.get(d) != v]
+    stale = [d for d, v in targets.items() if locked.get(d) != v]
     if not changes and not stale:
         print("  (nothing to do — every pin is already at the latest PyPI release)")
         return 0
@@ -261,7 +257,7 @@ def main() -> int:
 
     locked, dockerfile, compose = lock_versions(), dockerfile_args(), compose_args()
     pypi: dict[str, tuple[str, set[str]] | None] = (
-        {} if args.offline else {dist: pypi_releases(dist) for dist in (*PINNED, *CONTAINER_ONLY)}
+        {} if args.offline else {dist: pypi_releases(dist) for dist in PINNED}
     )
     problems: list[str] = []
     behind: list[str] = []
@@ -313,16 +309,9 @@ def main() -> int:
             f"{compose_v or '—':<14} {pypi_cell(dist, docker_v or lock_v)}"
         )
 
-    for dist, arg in CONTAINER_ONLY.items():
-        docker_v = dockerfile.get(arg)
-        print(
-            f"{dist:<18} {'(none)':<14} {docker_v or '—':<14} "
-            f"{compose.get(arg) or '—':<14} {pypi_cell(dist, docker_v)}   container-only"
-        )
-
     # Presence is the problem, not disagreement: a compose-side copy overrides
     # the Dockerfile default at build time, so the pins belong only in the
-    # Dockerfile. This catches an arg for a package neither table names, too.
+    # Dockerfile. This catches an arg for a package the table does not name, too.
     for arg, value in compose.items():
         problems.append(
             f"docker-compose.yml sets {arg}={value}, overriding the Dockerfile "

@@ -54,7 +54,7 @@ corpus_pepys/
 │   ├── requirements-image.txt     # Deps for .venv-image (mflux conflicts with the KG stack)
 │   ├── requirements-sdxl.txt      # Deps for .venv-sdxl (diffusers conflicts with both)
 │   └── .env.example               # HANDLER_SECRET, synthesis and image endpoints
-├── tests/                         # conftest.py stubs runpod/kg_rag/kg_utils/streamlit
+├── tests/                         # conftest.py stubs runpod
 ├── docs/                          # User guide, API reference, build instructions
 ├── .dockerignore                  # Keeps build-only .diarykg/ artefacts out of the image
 ├── Makefile                       # All workflows (see below)
@@ -105,14 +105,13 @@ data/pepys_enriched_full.txt
         │
         ▼  make build
   docker build           FROM python:3.12-slim (NOT the kgrag-worker base)
-                         CPU-only torch, then pinned kg-rag/kgmodule-utils/doc-kg/diary-kg
+                         CPU-only torch, then pinned kgmodule-utils/doc-kg/diary-kg
                          COPYs .diarykg/ into /workspace/pepys/
                          pre-downloads BAAI/bge-small-en-v1.5
                          sets HF_HUB_OFFLINE=1 (no runtime HF calls)
         │
         ▼  make run
-  handler.py             registers the pepys DiaryKG at startup
-                         opens vectors.sqlite via kg_utils.SqliteVecBackend
+  handler.py             opens vectors.sqlite via kg_utils.SqliteVecBackend
                          exposes the RunPod serverless API on :8000
         │
         ▼  make chat
@@ -173,7 +172,7 @@ opposite: its `pip install .` silently upgrades past a low ARG, which is why its
 `check_pins.py` carries a floor check and this one does not — here an ARG below
 the floor already fails the exact lock-vs-ARG comparison.)
 
-**KG pins move as a set.** `kg-rag`, `kgmodule-utils`, `doc-kg` and `diary-kg`
+**KG pins move as a set.** `kgmodule-utils`, `doc-kg` and `diary-kg`
 are cross-pinned and `==`-pinned in the Dockerfile, so a stale one is a hard
 build failure rather than a silent upgrade. `make check-pins` verifies the lock
 and the Dockerfile agree — the index is built by the former and read by the
@@ -211,8 +210,7 @@ declared floor — are written up in that repo's
 
 - `diary-kg` / `doc-kg` — index build and query API (pull torch + sentence-transformers)
 - `kgmodule-utils[synthesis,sqlite-vec]` — synthesis backends, `WorkerClient`,
-  `handle_aux_ops`, `SqliteVecBackend`
-- `kg-rag` — `KGRegistry` / `KGEntry` and the embedder wrapper
+  `handle_aux_ops`, `SqliteVecBackend`, the query embedder
 - `BAAI/bge-small-en-v1.5` — embedding model (384-d, baked into the image)
 - `streamlit` / `httpx` / `watchdog` / `pillow` — chat UI, installed **in** the image
 - oMLX, Ollama, or OpenAI — synthesis backend (optional; oMLX and Ollama run on the host)

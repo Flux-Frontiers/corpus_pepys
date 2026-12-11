@@ -7,6 +7,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The KG pins move to the current releases:** kgmodule-utils 0.35.0, doc-kg
+  0.31.0 and diary-kg 0.103.0, in the lock and the worker image's
+  `docker/Dockerfile`. Search results do not change, and the index does not
+  need a rebuild.
+
+### Removed
+
+- **kg-rag is out of the worker image.** The worker registered the index in a
+  kg-rag registry that nothing read, and imported its query embedder from a
+  private kg-rag module that has since dropped it. It now takes the embedder
+  from `kg_utils.embedder`. The tests no longer fake kg-rag, which is what
+  hid the broken import.
+
+### Security
+
+- **filelock 4.5.0 in the lock** clears 30 open Dependabot alerts.
+
 ## [0.8.1] - 2026-11-23
 
 ### Security

@@ -41,7 +41,7 @@ RUN apt-get update && \
 # reporting torch.cuda.is_available() == False.
 #
 # Its own RUN on purpose: --index-url REPLACES PyPI for the whole command, and
-# the PyTorch CPU index does not host kg-rag/doc-kg/diary-kg. Installing torch
+# the PyTorch CPU index does not host doc-kg/diary-kg. Installing torch
 # first means the resolver below finds the requirement already satisfied and
 # leaves the CPU build in place. Keep this layer above the KG install so a pin
 # bump doesn't re-download torch.
@@ -50,10 +50,9 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 # runpod: serverless worker harness — handler.py imports it at module level and
 #         docker-compose runs `handler.py --rp_serve_api`. Previously inherited
 #         from the base image and never declared here.
-# kg-rag: KGRegistry/KGEntry + embedder wrapper. 0.11.0 is the floor for
-#         KGEntry.vectors_path, which handler.py passes at startup.
-# kgmodule-utils: the [sqlite-vec] extra supplies the sqlite_vec module the
-#         served vectors.sqlite store needs; [synthesis] backs kg_utils.synthesis.
+# kgmodule-utils: [semantic] is the query embedder; [sqlite-vec] supplies the
+#         sqlite_vec module the served vectors.sqlite store needs; [synthesis]
+#         backs kg_utils.synthesis.
 # doc-kg / diary-kg: DiaryKG index + query API (pull the heavy
 #         torch/sentence-transformers stack transitively).
 # imagewright: the handler's image synthesizer (op: imagine).
@@ -70,14 +69,12 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 # They also move as a SET — diary-kg 0.96.0 requires doc-kg>=0.20.0 and
 # kgmodule-utils>=0.9.0, and these are `==` pins, so a stale one is a hard
 # resolution failure at build time rather than a silent upgrade at runtime.
-ARG KG_RAG_VERSION=0.19.0
-ARG KGMODULE_UTILS_VERSION=0.31.0
-ARG DOC_KG_VERSION=0.30.0
-ARG DIARY_KG_VERSION=0.101.0
+ARG KGMODULE_UTILS_VERSION=0.35.0
+ARG DOC_KG_VERSION=0.31.0
+ARG DIARY_KG_VERSION=0.103.0
 RUN pip install --no-cache-dir \
     "runpod>=1.7.0" \
-    "kg-rag==${KG_RAG_VERSION}" \
-    "kgmodule-utils[synthesis,sqlite-vec]==${KGMODULE_UTILS_VERSION}" \
+    "kgmodule-utils[semantic,synthesis,sqlite-vec]==${KGMODULE_UTILS_VERSION}" \
     "doc-kg==${DOC_KG_VERSION}" \
     "diary-kg==${DIARY_KG_VERSION}" \
     "streamlit>=1.59,<2" \

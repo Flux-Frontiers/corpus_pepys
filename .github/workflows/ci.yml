@@ -56,7 +56,7 @@ jobs:
   # The handler and chat run against a real index and the real kg_utils:
   # tests/conftest.py writes a small Pepys-shaped index with kg_utils'
   # SqliteVecBackend and a keyword embedder, and fakes only the container-only
-  # runpod and kg_rag. kgmodule-utils[synthesis,sqlite-vec] is the whole
+  # runpod. kgmodule-utils[synthesis,sqlite-vec] is the whole
   # stack the handler imports (sqlite-vec, httpx, openai, pillow; no torch),
   # imagewright is its image synthesizer, and streamlit is chat.py's UI. fastapi (with pydantic) is real because
   # docker/sdxl_server.py declares its request model with pydantic, and
