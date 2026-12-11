@@ -25,6 +25,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Security
 
 - **filelock 4.5.0 in the lock** clears 30 open Dependabot alerts.
+- **The worker image takes its Debian and Python security fixes.** The build
+  now upgrades the base image's packages, and gets torch's dependencies from
+  PyPI. The PyTorch index had supplied old copies of filelock and setuptools.
 
 ## [0.8.1] - 2026-11-23
 
