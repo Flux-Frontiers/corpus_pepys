@@ -15,6 +15,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **diary-kg 0.106.1** (lock, Dockerfile and floor). Its text-diary indices no
+  longer embed each entry's front matter and topics line, so the first chunk
+  of every entry is searchable again. Rebuild the diary indices to pick it up.
 - **`make publish-image` builds without the cache**, so a cached layer cannot
   keep old Debian or Python packages in a published image.
 - **The KG pins move to the current releases:** kgmodule-utils 0.35.0, doc-kg

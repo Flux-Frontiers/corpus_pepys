@@ -840,21 +840,21 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.105.1"
+version = "0.106.1"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = true
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 markers = "extra == \"build\""
 files = [
-    {file = "diary_kg-0.105.1-py3-none-any.whl", hash = "sha256:16da8741b24f9cefb2d84269b345b346e5564cfbfb2555478cba6765b61aef07"},
-    {file = "diary_kg-0.105.1.tar.gz", hash = "sha256:bdaabdf3083ab95dd682b10bfb2bc77c7b7d097b82ba5470779c032ae4e48808"},
+    {file = "diary_kg-0.106.1-py3-none-any.whl", hash = "sha256:35d5d026d832c2496c0aa0010de5eaca1d3c62df643d01d2cf1b46827b21cbbf"},
+    {file = "diary_kg-0.106.1.tar.gz", hash = "sha256:7d0a1887bfcae7d202a3502e69bdff962795cc980accbb9fc9543afd1285d409"},
 ]
 
 [package.dependencies]
 click = ">=8.1.0,<9"
 doc-kg = ">=0.31.1"
-kgmodule-utils = {version = ">=0.35.0", extras = ["mcp"]}
+kgmodule-utils = {version = ">=0.37.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
 rich = ">=14.3.3,<15"
@@ -4922,4 +4922,4 @@ build = ["diary-kg", "doc-kg"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "c0bbd985f4c4cdff891be56809b1b6aefd0c9f321fe78edc063b233e857b8e4e"
+content-hash = "044334012451f06f3a96365d0cbb01cd4fdb0e848d22b3a52ac26efde996e0a7"

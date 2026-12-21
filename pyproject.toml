@@ -120,7 +120,7 @@ dependencies = [
 # same commit — the container pins with `==`, so it cannot drift upward on
 # its own, and a yanked release would not route around it.
 build = [
-    "diary-kg>=0.101.0",
+    "diary-kg>=0.106.1",
     "doc-kg>=0.30.0",
 ]
 
