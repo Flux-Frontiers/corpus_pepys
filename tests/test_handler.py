@@ -319,6 +319,34 @@ class TestSynthesis:
         assert result["hits"][0]["content"] == FIRE
         assert result["synthesis_ms"] is not None
 
+    def test_a_dated_plan_puts_the_entries_in_its_range_first(self, monkeypatch):
+        """The model dates the question to the plague year: its entry leads, though "fire" matches the fire."""
+        synth = RecordingSynth()
+        synth.complete = lambda messages, **kw: (
+            '{"queries": [], "date_from": "1665-01-01", "date_to": "1665-12-31"}'
+        )
+        monkeypatch.setattr(handler, "_text_synth", synth)
+        result = _call(query="fire", synthesize=True, k=3)
+        assert result["hits"][0]["content"] == PLAGUE
+        assert result["hits"][0]["planned"] is True
+        assert not result["hits"][1].get("planned")  # the plain search fills the rest
+
+    def test_a_plan_with_no_entries_in_range_keeps_the_plain_search(self, monkeypatch):
+        synth = RecordingSynth()
+        synth.complete = lambda messages, **kw: (
+            '{"date_from": "1700-01-01", "date_to": "1700-12-31"}'
+        )
+        monkeypatch.setattr(handler, "_text_synth", synth)
+        result = _call(query="the great fire", synthesize=True)
+        assert result["hits"][0]["content"] == FIRE
+        assert not any(h.get("planned") for h in result["hits"])
+
+    def test_no_plan_without_synthesis(self, monkeypatch):
+        synth = RecordingSynth()
+        synth.complete = lambda *a, **kw: (_ for _ in ()).throw(AssertionError("planned"))
+        monkeypatch.setattr(handler, "_text_synth", synth)
+        assert _call(query="fire")["hits"]
+
     def test_the_real_default_synthesizer_is_configured_from_the_environment(self):
         from kg_utils.synthesis import TextSynthesizer
 

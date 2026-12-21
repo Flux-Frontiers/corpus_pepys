@@ -9,6 +9,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Questions find the entries they ask about.** When an answer is requested,
+  the answer model first turns the question into a date range and a few
+  phrases in Pepys's period wording, and the search is restricted to that range.
+  "What did Pepys see during the Great Fire of London?" went from 1 of 8 hits
+  in the fire's week to 7, and "Pepys at the coronation of Charles II" from 0
+  to 7. Search-only queries are unchanged, and each answer gets one extra
+  model call of about 1 s. Ported from gutenberg_kg.
 - **`make scan-image`** lists the image's known vulnerabilities that have a
   fix, with Docker Scout. It is now a step before and after every publish
   (`docs/BUILDING.md`).
