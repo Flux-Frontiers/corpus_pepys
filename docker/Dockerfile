@@ -78,7 +78,7 @@ RUN pip install --no-cache-dir --no-deps --index-url https://download.pytorch.or
 # resolution failure at build time rather than a silent upgrade at runtime.
 ARG KGMODULE_UTILS_VERSION=0.37.0
 ARG DOC_KG_VERSION=0.31.1
-ARG DIARY_KG_VERSION=0.105.1
+ARG DIARY_KG_VERSION=0.106.1
 RUN pip install --no-cache-dir \
     "runpod>=1.7.0" \
     "kgmodule-utils[semantic,synthesis,sqlite-vec]==${KGMODULE_UTILS_VERSION}" \
