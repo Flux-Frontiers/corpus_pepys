@@ -120,6 +120,7 @@ COPY .diarykg/ /workspace/pepys/.diarykg/
 # installed here — so the module could only ever ImportError. In-container image
 # generation goes out over HTTP to IMAGE_ENDPOINT via kg_utils.synthesis.
 COPY docker/handler.py   /app/handler.py
+COPY docker/diary_plan.py /app/diary_plan.py
 COPY docker/chat.py      /app/chat.py
 
 ENV PEPYS_KG_ROOT=/workspace/pepys

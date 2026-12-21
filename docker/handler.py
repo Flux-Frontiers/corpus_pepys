@@ -63,6 +63,7 @@ import time
 from pathlib import Path
 
 import runpod
+from diary_plan import DiaryPlan, plan_diary_query
 from imagewright import ImageBackend, ImageConfig, ImageSynthesizer, image_config_from_env
 from kg_utils.synthesis import text_synth_for_backend, text_synthesizer_from_env
 from kg_utils.worker import handle_aux_ops
@@ -75,6 +76,9 @@ PEPYS_KG_ROOT = Path(os.environ.get("PEPYS_KG_ROOT", "/workspace/pepys"))
 SYNTH_MAX_K = int(os.environ.get("SYNTH_MAX_K", "12"))
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 HANDLER_SECRET = os.environ.get("HANDLER_SECRET", "")
+
+#: Reciprocal-rank damping for fusing the plan's searches (gutenberg_kg's _RRF_K).
+_RRF_K = 60
 
 _PEPYS_SQLITE = PEPYS_KG_ROOT / ".diarykg" / "graph.sqlite"
 _PEPYS_VECTORS = PEPYS_KG_ROOT / ".diarykg" / "vectors.sqlite"
@@ -279,6 +283,7 @@ def _semantic_search(
     k: int,
     min_score: float = 0.0,
     semantic_floor: float = 0.0,
+    plan: DiaryPlan | None = None,
 ) -> list[dict]:
     """Pure dense (cosine) search over the Pepys DiaryKG vector store.
 
@@ -290,6 +295,9 @@ def _semantic_search(
     :param k: Number of hits to return.
     :param min_score: Drop hits whose cosine similarity is below this.
     :param semantic_floor: If the best hit is below this, discard the whole set.
+    :param plan: The answer model's plan (``diary_plan``). Its hits come first,
+        in fused order, and the plain hits fill the rest of ``k``; each hit's
+        ``planned`` flag says which it is.
     :returns: Hit dictionaries ranked best-first, shaped like ``hit_to_dict``.
     """
     if _PEPYS_STORE is None:
@@ -297,9 +305,81 @@ def _semantic_search(
     qvec = _embedder.embed_texts([query])[0]
     rows = _PEPYS_STORE.search(qvec, k, where="kind IN ('chunk', 'section')")
     hits = _rows_to_hits(rows, min_score)
-    _attach_diary_fields(hits)  # clean text + timestamp from SQLite
+    # The floor judges whether the diary answers the question at all, so it
+    # reads the plain search; a plan cannot make an irrelevant question relevant.
     if semantic_floor > 0.0 and hits and hits[0]["score"] < semantic_floor:
         return []
+    if plan is not None and (plan.queries or plan.dated):
+        planned = _planned_search(query, plan, k, min_score)
+        if planned:
+            seen = {h["node_id"] for h in planned}
+            hits = (planned + [h for h in hits if h["node_id"] not in seen])[:k]
+    _attach_diary_fields(hits)  # clean text + timestamp from SQLite
+    return hits
+
+
+def _ids_in_range(date_from, date_to) -> list[str]:
+    """Chunk and section ids whose entry date falls in a range.
+
+    :param date_from: First day, inclusive, or ``None`` for no lower bound.
+    :param date_to: Last day, inclusive, or ``None`` for no upper bound.
+    :returns: Node ids; empty when there is no graph or no entry in range.
+    """
+    if not _PEPYS_SQLITE.exists():
+        return []
+    sql = "SELECT id FROM nodes WHERE kind IN ('chunk', 'section')"
+    args: list[str] = []
+    if date_from:
+        sql += " AND substr(timestamp, 1, 10) >= ?"
+        args.append(date_from.isoformat())
+    if date_to:
+        sql += " AND substr(timestamp, 1, 10) <= ?"
+        args.append(date_to.isoformat())
+    with sqlite3.connect(str(_PEPYS_SQLITE)) as con:
+        return [row[0] for row in con.execute(sql, args)]
+
+
+def _id_list_sql(ids) -> str:
+    """Quote node ids, taken from our own graph, for an ``id IN (...)`` clause."""
+    return ", ".join("'" + i.replace("'", "''") + "'" for i in ids)
+
+
+def _planned_search(query: str, plan: DiaryPlan, k: int, min_score: float) -> list[dict]:
+    """Search for the question and the plan's phrases, inside its dates.
+
+    Each text's rank list is fused by reciprocal rank.  A hit's ``score`` is
+    still its cosine to the *question*, so ``min_score`` reads one scale.
+
+    :param query: The reader's question.
+    :param plan: The plan.
+    :param k: Number of hits to return.
+    :param min_score: Drop hits whose cosine to the question is below this.
+    :returns: Hits, best-first, each with ``planned`` set; empty when nothing
+        lies in the plan's range.
+    """
+    store = _PEPYS_STORE
+    if store is None:
+        return []
+    where = "kind IN ('chunk', 'section')"
+    if plan.dated:
+        ids = _ids_in_range(plan.date_from, plan.date_to)
+        if not ids:
+            return []
+        where += f" AND id IN ({_id_list_sql(ids)})"
+    vecs = _embedder.embed_texts([query, *plan.queries])
+    scores: dict[str, float] = {}
+    for vec in vecs:
+        for rank, row in enumerate(store.search(vec, k, where=where)):
+            scores[row["id"]] = scores.get(row["id"], 0.0) + 1.0 / (_RRF_K + rank)
+    ordered = sorted(scores, key=lambda i: -scores[i])[:k]
+    if not ordered:
+        return []
+    # Score each fused hit by its cosine to the question itself.
+    rows = store.search(vecs[0], len(ordered), where=f"id IN ({_id_list_sql(ordered)})")
+    row_by_id = {r["id"]: r for r in rows}
+    hits = _rows_to_hits([row_by_id[i] for i in ordered if i in row_by_id], min_score)
+    for hit in hits:
+        hit["planned"] = True
     return hits
 
 
@@ -336,11 +416,26 @@ def handler(job: dict) -> dict:
     if corpus not in ("diary", "all"):
         return {"error": f"unknown corpus {corpus!r}; choose: diary, all"}
 
+    active_synth = _synth_for_backend(inp.get("backend", ""))
+    # Pepys writes in period wording, so a question needs the answer model's
+    # help to find his entries (see diary_plan).  Only when an answer was asked
+    # for: the model is in use then anyway, and the plan adds about 1 s.
+    plan: DiaryPlan | None = None
+    if synthesize:
+        t0_plan = time.perf_counter()
+        plan = plan_diary_query(active_synth, query, model)
+        print(
+            f"[query] diary plan in {(time.perf_counter() - t0_plan) * 1000:.0f}ms: "
+            f"{plan.date_from}..{plan.date_to} {list(plan.queries)}"
+        )
+
     t0_search = time.perf_counter()
 
     # Semantic-first: rank chunks by their own cosine distance (no graph-hop
     # expansion), so the truly closest diary passages surface on top.
-    hits = _semantic_search(query, k=k, min_score=min_score, semantic_floor=semantic_floor)
+    hits = _semantic_search(
+        query, k=k, min_score=min_score, semantic_floor=semantic_floor, plan=plan
+    )
 
     search_ms = (time.perf_counter() - t0_search) * 1000
     print(f"[query] {len(hits)} matching results found in {search_ms:.0f}ms")
@@ -348,7 +443,6 @@ def handler(job: dict) -> dict:
     synthesis = None
     synthesis_error: str | None = None
     synthesis_ms: float | None = None
-    active_synth = _synth_for_backend(inp.get("backend", ""))
     if synthesize:
         t0_synth = time.perf_counter()
         # Synthesis is the optional half of the response: the search already
