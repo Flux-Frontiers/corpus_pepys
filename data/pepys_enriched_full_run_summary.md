@@ -2,14 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Date | 2026-08-16 |
-| Time | 23:36:15 |
-| Version | 0.97.0 |
+| Date | 2026-12-21 |
+| Time | 23:24:04 |
+| Version | 0.107.0 |
 
 ## Invocation
 
 ```
-/Users/egs/repos/corpus_pepys/.venv/bin/diary-transformer transform data/pepys_clean.txt data/pepys_enriched_full.txt --topics-file config/pepys_only_topics.yaml --restart --batch-size 0
+/Users/egs/repos/corpus_pepys-144/.venv/bin/diary-transformer transform data/pepys_clean.txt data/pepys_enriched_full.txt --topics-file config/pepys_only_topics.yaml --restart --batch-size 0
 ```
 
 ## Inputs & Outputs
@@ -25,7 +25,7 @@
 |---|---|
 | Batch Size | `0` |
 | Chunk Size | `512` |
-| Max Chunks Per Entry | `3` |
+| Max Chunks Per Entry | `0` |
 | Chunking Strategy | `sentence_group` |
 | Seed | `None` |
 
@@ -33,8 +33,8 @@
 
 | Metric | Value |
 |---|---|
-| Entries parsed | 3355 |
-| Entries selected | 3355 |
-| Entries generated | 7282 |
-| Time range | 1660-01-01 → 1669-08-02 |
-| Runtime | 251.9s |
+| Entries parsed | 3411 |
+| Entries selected | 3411 |
+| Entries generated | 9291 |
+| Time range | 1660-01-01 → 1669-05-31 |
+| Runtime | 276.0s |

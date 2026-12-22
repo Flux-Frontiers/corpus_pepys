@@ -87,7 +87,7 @@ dependencies = [
     "fastapi>=0.116.0",
     "httpx>=0.27.0",
     "imagewright>=0.2.0",
-    "kgmodule-utils[synthesis,sqlite-vec]>=0.31.0",
+    "kgmodule-utils[synthesis,sqlite-vec]>=0.39.0",
     "openai>=1.95.0",
     "pillow>=13.0.0",
     "pydantic>=2.8.0",
@@ -120,8 +120,8 @@ dependencies = [
 # same commit — the container pins with `==`, so it cannot drift upward on
 # its own, and a yanked release would not route around it.
 build = [
-    "diary-kg>=0.106.1",
-    "doc-kg>=0.30.0",
+    "diary-kg>=0.107.0",
+    "doc-kg>=0.32.1",
 ]
 
 [project.urls]

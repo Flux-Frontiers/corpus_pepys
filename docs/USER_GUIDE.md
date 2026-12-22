@@ -36,7 +36,7 @@ Enter. You don't need keywords or exact phrases; ask the way you'd ask a histori
 - *Was Pepys happy in his marriage?*
 - *What did he think of the King?*
 
-The app searches all 7,282 diary passages by **meaning**, not just word matching,
+The app searches all 22,251 diary passages by **meaning**, not just word matching,
 so a question about "the epidemic" will still surface entries about the plague.
 
 ### Not sure where to start?

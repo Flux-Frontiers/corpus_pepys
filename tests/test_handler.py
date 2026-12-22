@@ -10,6 +10,9 @@ and replace a synthesizer only where a test would otherwise call an LLM.
 
 from __future__ import annotations
 
+import shutil
+import sqlite3
+
 import handler  # docker/ is on sys.path via conftest
 import pytest
 from conftest import PEPYS_ENTRIES, PEPYS_INDEX, KeywordEmbedder, cosine
@@ -387,6 +390,18 @@ class TestStats:
         assert stats["edges"] == PEPYS_INDEX["edges"]
         assert stats["vectors"] == PEPYS_INDEX["vectors"]
         assert stats["embed_model"] == handler.EMBED_MODEL
+
+    def test_a_day_in_several_files_is_one_entry(self, tmp_path, monkeypatch):
+        """``diarykg build`` writes a file per passage, so files outnumber days."""
+        db = tmp_path / "graph.sqlite"
+        shutil.copy(handler._PEPYS_SQLITE, db)
+        with sqlite3.connect(db) as con:
+            con.execute(
+                "INSERT INTO nodes (id, kind, file_path, timestamp) VALUES (?, ?, ?, ?)",
+                ("chunk:more.md:0000", "chunk", "more.md", PEPYS_ENTRIES[0][1]),
+            )
+        monkeypatch.setattr(handler, "_PEPYS_SQLITE", db)
+        assert handler._stats()["entries"] == len(PEPYS_ENTRIES)
 
     def test_the_stats_op_needs_no_query(self):
         assert _call(op="stats") == handler._stats()

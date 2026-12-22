@@ -19,7 +19,7 @@ should be deliberate and commented, not incidental. See "Fleet consistency" belo
 
 | Component | Status |
 |---|---|
-| DiaryKG index (`.diarykg/`) | Built locally — 7,282 chunks from `pepys_enriched_full.txt`. Gitignored. |
+| DiaryKG index (`.diarykg/`) | Built locally — 9,291 chunks from `pepys_enriched_full.txt`. Gitignored. |
 | Docker image (`corpus-pepys:latest`) | Builds from `python:3.12-slim`; published as `egsuchanek/corpus-pepys` |
 | KGRAG worker (`make run`) | RunPod serverless API on `http://localhost:8000` |
 | Streamlit chat (`make chat` / `--profile chat`) | Pepys-specific UI on `:8501` |
@@ -34,9 +34,9 @@ should be deliberate and commented, not incidental. See "Fleet consistency" belo
 ```
 corpus_pepys/
 ├── data/
-│   ├── pepys_clean.txt            # 3,355 parsed entries (source of truth)
-│   ├── pepys_clean_small.txt      # 100-entry sample for quick testing
-│   └── pepys_enriched_full.txt    # 7,282 NLP-enriched chunks (index input)
+│   ├── pepys_clean.txt            # 3,411 parsed entries (source of truth)
+│   ├── pepys_clean_small.txt      # 366-entry sample for quick testing
+│   └── pepys_enriched_full.txt    # 9,291 NLP-enriched chunks (index input)
 ├── config/
 │   ├── pepys_only_topics.yaml     # 30+ Pepys topic categories (YAML rules)
 │   └── topics.yaml                # General diary topic config

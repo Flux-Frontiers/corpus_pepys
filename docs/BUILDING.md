@@ -73,6 +73,14 @@ make build-all      # builds under every runtime present; skips the absent ones
 
 ## Phase 3 — Rebuild the enriched corpus from scratch
 
+`data/pepys_clean.txt` holds the entries that
+[gutenberg_kg](https://github.com/Flux-Frontiers/gutenberg_kg) parses and audits
+against the calendar. To refresh it from a sibling checkout:
+
+```bash
+python scripts/import_audited_entries.py ../gutenberg_kg
+```
+
 The enriched corpus (`data/pepys_enriched_full.txt`) is included in the repo
 and does not need to be regenerated for normal use. To run the full 5-phase
 NLP pipeline from the raw parsed source:
@@ -95,7 +103,7 @@ Runtime: ~4 min on a Mac Mini (4 workers).
 ## Pipeline overview
 
 ```
-data/pepys_clean.txt       (3,355 timestamped entries)
+data/pepys_clean.txt       (3,411 timestamped entries)
         │
         ▼  make build-corpus
   DiaryTransformer          5-phase NLP pipeline
@@ -106,7 +114,7 @@ data/pepys_clean.txt       (3,355 timestamped entries)
    Phase 5: EntryChunk creation + structured output
         │
         ▼
-data/pepys_enriched_full.txt   (7,282 enriched chunks)
+data/pepys_enriched_full.txt   (9,291 enriched chunks)
         │
         ▼  make build-index
   diarykg build             SQLite graph + sqlite-vec vector index
@@ -164,18 +172,18 @@ hub.docker.com.
 
 | Metric | Value |
 |---|---|
-| Total entries | 3,355 |
-| Enriched chunks | 7,282 |
-| Time span | 1660-01-01 → 1669-08-02 |
-| Embedding shape | 7,282 × 384 (BAAI/bge-small-en-v1.5) |
+| Total entries | 3,411 |
+| Enriched chunks | 9,291 |
+| Time span | 1660-01-01 → 1669-05-31 |
+| Embedding shape | 53,355 × 384 (BAAI/bge-small-en-v1.5) |
 | NLP pipeline runtime | ~4 min (Mac Mini, 4 workers) |
 | Embedding runtime | ~33 s (4 workers, batch 32) |
-| KG nodes | 41,738 |
-| KG edges | 564,311 |
+| KG nodes | 53,388 |
+| KG edges | 406,177 |
 
 The node/edge counts above are from a full build with `SIMILAR_TO` edges. `make
 reindex` runs `diarykg reindex`, which disables them (see the Makefile), giving
-the ~253K edge count quoted in the README. For the live figures of whatever
+the ~313K edge count quoted in the README. For the live figures of whatever
 index is actually being served, ask the worker rather than either table:
 
 ```bash
@@ -193,6 +201,6 @@ the running index.
 
 | Script | Purpose |
 |---|---|
-| `scripts/pepys_proper_parse.py` | Raw Gutenberg text → `pepys_clean.txt` (timestamped entries) |
+| `scripts/import_audited_entries.py` | gutenberg_kg's audited entries → `pepys_clean.txt` |
 | `scripts/topic_classifier.py` | YAML-rule topic classifier used by DiaryTransformer Phase 4 |
 | `scripts/analyze_sentence_structure.py` | Sentence length and chunk size analysis for pipeline tuning |
