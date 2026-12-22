@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-22
+
 ### Fixed
 
 - **Every entry is on its own day, with all of its text.** The entries now come
@@ -19,6 +21,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   entry (it kept three), and doc-kg 0.32.1 keeps pieces under 50 characters.
 - **The `stats` op counts diary days.** `entries` counted passage files, so the
   chat sidebar showed more than twice the real number.
+- **Answers get the dates right more often.** The answer model now sees the date
+  of each passage it is given, from kgmodule-utils 0.39.1. Before, it had only the
+  text, and could date the coronation to 1660 with every passage from April 1661.
 
 ### Added
 
@@ -28,12 +33,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- **kgmodule-utils 0.39.0, doc-kg 0.32.1 and diary-kg 0.107.0**, in the lock, the
+- **kgmodule-utils 0.39.1, doc-kg 0.32.1 and diary-kg 0.107.0**, in the lock, the
   floors and `docker/Dockerfile`.
 
 ### Removed
 
 - **`scripts/pepys_proper_parse.py`**, the parser that misdated entries.
+
+### Security
+
+- **transformers 5.27.1 in the lock** clears a high-severity Dependabot alert. It
+  brings huggingface-hub 2.8.0 and tokenizers 0.23.3 with it.
 
 ## [0.9.0] - 2026-12-21
 

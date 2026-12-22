@@ -25,7 +25,7 @@ should be deliberate and commented, not incidental. See "Fleet consistency" belo
 | Streamlit chat (`make chat` / `--profile chat`) | Pepys-specific UI on `:8501` |
 | Synthesis | oMLX / Ollama / OpenAI, selectable per request; off unless an endpoint is configured |
 | Image generation | Two host-side servers: FLUX (`make image-server`, :8090, Apple MLX / CUDA 13) and SDXL-Lightning (`make sdxl-server`, :8091, runs anywhere). `make up` picks one; routed through the worker's `imagine` op |
-| Tests | 133, no KGRAG environment required (`tests/conftest.py` stubs the stack) |
+| Tests | 174, no KGRAG environment required (`tests/conftest.py` stubs the stack) |
 
 ---
 

@@ -1,46 +1,42 @@
-# Release Notes -- v0.9.0
+# Release Notes -- v0.10.0
 
-> Released: 2026-12-21
+> Released: 2026-12-22
+
+### Fixed
+
+- **Every entry is on its own day, with all of its text.** The entries now come
+  from gutenberg_kg's audited parse instead of this repo's own parser. The old
+  file had 3,355 entries on 3,258 dates: 158 days were missing, and some dates
+  were used twice. The new one has 3,411 entries, one per day, from 1 January
+  1660 to 31 May 1669. `scripts/import_audited_entries.py` writes it and stops
+  if the audit fails.
+- **The index no longer drops text.** diary-kg 0.107.0 keeps every chunk of an
+  entry (it kept three), and doc-kg 0.32.1 keeps pieces under 50 characters.
+- **The `stats` op counts diary days.** `entries` counted passage files, so the
+  chat sidebar showed more than twice the real number.
+- **Answers get the dates right more often.** The answer model now sees the date
+  of each passage it is given, from kgmodule-utils 0.39.1. Before, it had only the
+  text, and could date the coronation to 1660 with every passage from April 1661.
 
 ### Added
 
-- **Questions find the entries they ask about.** When an answer is requested,
-  the answer model first turns the question into a date range and a few
-  phrases in Pepys's period wording, and the search is restricted to that range.
-  "What did Pepys see during the Great Fire of London?" went from 1 of 8 hits
-  in the fire's week to 7, and "Pepys at the coronation of Charles II" from 0
-  to 7. Search-only queries are unchanged, and each answer gets one extra
-  model call of about 1 s. Ported from gutenberg_kg.
-- **`make scan-image`** lists the image's known vulnerabilities that have a
-  fix, with Docker Scout. It is now a step before and after every publish
-  (`docs/BUILDING.md`).
+- **A test that the index keeps the diary's text.** After `make build-index`,
+  `tests/test_index_contract.py` compares every entry with the index, and fails
+  if a day is missing or an entry lost ten characters or more in one place.
 
 ### Changed
 
-- **diary-kg 0.106.1** (lock, Dockerfile and floor). Its text-diary indices no
-  longer embed each entry's front matter and topics line, so the first chunk
-  of every entry is searchable again. Rebuild the diary indices to pick it up.
-- **`make publish-image` builds without the cache**, so a cached layer cannot
-  keep old Debian or Python packages in a published image.
-- **The KG pins move to the current releases:** kgmodule-utils 0.35.0, doc-kg
-  0.31.0 and diary-kg 0.103.0, in the lock and the worker image's
-  `docker/Dockerfile`. Search results do not change, and the index does not
-  need a rebuild.
+- **kgmodule-utils 0.39.1, doc-kg 0.32.1 and diary-kg 0.107.0**, in the lock, the
+  floors and `docker/Dockerfile`.
 
 ### Removed
 
-- **kg-rag is out of the worker image.** The worker registered the index in a
-  kg-rag registry that nothing read, and imported its query embedder from a
-  private kg-rag module that has since dropped it. It now takes the embedder
-  from `kg_utils.embedder`. The tests no longer fake kg-rag, which is what
-  hid the broken import.
+- **`scripts/pepys_proper_parse.py`**, the parser that misdated entries.
 
 ### Security
 
-- **filelock 4.5.0 in the lock** clears 30 open Dependabot alerts.
-- **The worker image takes its Debian and Python security fixes.** The build
-  now upgrades the base image's packages, and gets torch's dependencies from
-  PyPI. The PyTorch index had supplied old copies of filelock and setuptools.
+- **transformers 5.27.1 in the lock** clears a high-severity Dependabot alert. It
+  brings huggingface-hub 2.8.0 and tokenizers 0.23.3 with it.
 
 ---
 
