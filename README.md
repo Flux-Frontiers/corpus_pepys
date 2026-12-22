@@ -10,9 +10,9 @@
 [![License: Elastic-2.0](https://img.shields.io/badge/License-Elastic%202.0-blue.svg)](https://www.elastic.co/licensing/elastic-license)
 [![Texts](https://img.shields.io/badge/texts-Public%20Domain-green.svg)](https://www.gutenberg.org/)
 [![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](https://github.com/Flux-Frontiers/corpus_pepys/releases)
-[![Entries](https://img.shields.io/badge/entries-3%2C355-orange.svg)](#the-corpus)
-[![Nodes](https://img.shields.io/badge/nodes-41.5K-green.svg)](#the-corpus)
-[![Edges](https://img.shields.io/badge/edges-253K-green.svg)](#the-corpus)
+[![Entries](https://img.shields.io/badge/entries-3%2C411-orange.svg)](#the-corpus)
+[![Nodes](https://img.shields.io/badge/nodes-53.4K-green.svg)](#the-corpus)
+[![Edges](https://img.shields.io/badge/edges-313K-green.svg)](#the-corpus)
 [![Docker](https://img.shields.io/docker/v/egsuchanek/corpus-pepys?label=Docker%20Hub&color=2496ED)](https://hub.docker.com/r/egsuchanek/corpus-pepys)
 [![Poetry](https://img.shields.io/endpoint?url=https://python-poetry.org/badge/v0.json)](https://python-poetry.org/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20531928.svg)](https://doi.org/10.5281/zenodo.20531928)
@@ -131,8 +131,8 @@ Either way, see the [API Reference](docs/API.md#llm-synthesis) for the settings.
 
 | Path | Contents |
 |---|---|
-| `data/pepys_clean.txt` | 3,355 parsed diary entries, one per day (1660-01-01 → 1669-08-02) |
-| `data/pepys_enriched_full.txt` | 7,282 semantically enriched, topic-classified chunks |
+| `data/pepys_clean.txt` | 3,411 parsed diary entries, one per day (1660-01-01 → 1669-05-31) |
+| `data/pepys_enriched_full.txt` | 9,291 semantically enriched, topic-classified chunks |
 | `config/` | Topic classification YAML — 30+ Pepys-specific categories |
 | `docker/` | Dockerfile, handler, docker-compose, and Streamlit chat UI |
 | `docs/` | User guide, API reference, and build instructions |
@@ -150,11 +150,11 @@ of the Royal Navy.
 
 | Metric | Value |
 |---|---|
-| Total entries | 3,355 |
-| Enriched chunks | 7,282 |
-| Time span | 1660-01-01 → 1669-08-02 |
-| KG nodes | 41,517 |
-| KG edges | 253,352 |
+| Total entries | 3,411 |
+| Enriched chunks | 9,291 |
+| Time span | 1660-01-01 → 1669-05-31 |
+| KG nodes | 53,388 |
+| KG edges | 313,060 |
 
 ---
 

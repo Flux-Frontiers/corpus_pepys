@@ -104,11 +104,11 @@ curl -s -X POST http://localhost:8000/runsync \
 
 ```json
 {
-  "entries": 3355,
-  "chunks": 7282,
-  "nodes": 41517,
-  "edges": 253352,
-  "vectors": 7282,
+  "entries": 3411,
+  "chunks": 22251,
+  "nodes": 53388,
+  "edges": 313060,
+  "vectors": 53355,
   "embed_model": "BAAI/bge-small-en-v1.5"
 }
 ```

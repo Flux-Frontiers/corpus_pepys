@@ -250,9 +250,9 @@ def _stats() -> dict:
     Counts are read from the served index itself rather than baked into the UI,
     so they cannot drift from whatever ``make build-index`` last produced.
 
-    ``entries`` is the number of distinct source files behind the chunk nodes:
-    ``diarykg build`` writes one ``.diarykg/corpus/<date>.md`` per diary entry
-    and every chunk carries its ``file_path``, so distinct paths == diary days.
+    ``entries`` is the number of distinct dates on the chunk nodes: the diary
+    has one entry per day. ``diarykg build`` writes a file per passage, so
+    distinct ``file_path`` values would count passages.
 
     :returns: Totals dict, or ``{"error": ...}`` when the index is unreadable.
     """
@@ -261,7 +261,8 @@ def _stats() -> dict:
     try:
         with sqlite3.connect(f"file:{_PEPYS_SQLITE}?mode=ro", uri=True) as con:
             chunks, entries = con.execute(
-                "SELECT COUNT(*), COUNT(DISTINCT file_path) FROM nodes WHERE kind = 'chunk'"
+                "SELECT COUNT(*), COUNT(DISTINCT substr(timestamp, 1, 10)) "
+                "FROM nodes WHERE kind = 'chunk'"
             ).fetchone()
             nodes = con.execute("SELECT COUNT(*) FROM nodes").fetchone()[0]
             edges = con.execute("SELECT COUNT(*) FROM edges").fetchone()[0]

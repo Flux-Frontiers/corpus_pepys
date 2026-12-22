@@ -7,6 +7,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Every entry is on its own day, with all of its text.** The entries now come
+  from gutenberg_kg's audited parse instead of this repo's own parser. The old
+  file had 3,355 entries on 3,258 dates: 158 days were missing, and some dates
+  were used twice. The new one has 3,411 entries, one per day, from 1 January
+  1660 to 31 May 1669. `scripts/import_audited_entries.py` writes it and stops
+  if the audit fails.
+- **The index no longer drops text.** diary-kg 0.107.0 keeps every chunk of an
+  entry (it kept three), and doc-kg 0.32.1 keeps pieces under 50 characters.
+- **The `stats` op counts diary days.** `entries` counted passage files, so the
+  chat sidebar showed more than twice the real number.
+
+### Added
+
+- **A test that the index keeps the diary's text.** After `make build-index`,
+  `tests/test_index_contract.py` compares every entry with the index, and fails
+  if a day is missing or an entry lost ten characters or more in one place.
+
+### Changed
+
+- **kgmodule-utils 0.39.0, doc-kg 0.32.1 and diary-kg 0.107.0**, in the lock, the
+  floors and `docker/Dockerfile`.
+
+### Removed
+
+- **`scripts/pepys_proper_parse.py`**, the parser that misdated entries.
+
 ## [0.9.0] - 2026-12-21
 
 ### Added
