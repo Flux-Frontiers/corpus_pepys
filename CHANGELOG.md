@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A wrong date guess no longer hides the right day.** Before searching, the
+  answer model guesses which dates a question is about, and the entries inside
+  that guess used to come first. Now the search also runs without dates, the
+  model sees up to 40 entries with the dates they were written, and the days it
+  picks lead the results. This adds one model call to each answer. Ported from
+  gutenberg_kg 1.47.1.
+
 ## [0.10.0] - 2026-12-22
 
 ### Fixed

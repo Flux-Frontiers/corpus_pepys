@@ -60,10 +60,18 @@ from __future__ import annotations
 import os
 import sqlite3
 import time
+from datetime import date
 from pathlib import Path
 
 import runpod
-from diary_plan import DiaryPlan, plan_diary_query
+from diary_plan import (
+    PICK_CANDIDATES,
+    DiaryPlan,
+    lead_with,
+    pick_diary_entries,
+    plan_diary_query,
+    weave,
+)
 from imagewright import ImageBackend, ImageConfig, ImageSynthesizer, image_config_from_env
 from kg_utils.synthesis import text_synth_for_backend, text_synthesizer_from_env
 from kg_utils.worker import handle_aux_ops
@@ -285,6 +293,7 @@ def _semantic_search(
     min_score: float = 0.0,
     semantic_floor: float = 0.0,
     plan: DiaryPlan | None = None,
+    pick=None,
 ) -> list[dict]:
     """Pure dense (cosine) search over the Pepys DiaryKG vector store.
 
@@ -299,6 +308,8 @@ def _semantic_search(
     :param plan: The answer model's plan (``diary_plan``). Its hits come first,
         in fused order, and the plain hits fill the rest of ``k``; each hit's
         ``planned`` flag says which it is.
+    :param pick: Given the hits the plan found, returns the positions of those
+        that answer (``pick_diary_entries``); needed with ``plan``.
     :returns: Hit dictionaries ranked best-first, shaped like ``hit_to_dict``.
     """
     if _PEPYS_STORE is None:
@@ -311,7 +322,7 @@ def _semantic_search(
     if semantic_floor > 0.0 and hits and hits[0]["score"] < semantic_floor:
         return []
     if plan is not None and (plan.queries or plan.dated):
-        planned = _planned_search(query, plan, k, min_score)
+        planned = _planned_search(query, plan, k, min_score, pick)
         if planned:
             seen = {h["node_id"] for h in planned}
             hits = (planned + [h for h in hits if h["node_id"] not in seen])[:k]
@@ -345,29 +356,21 @@ def _id_list_sql(ids) -> str:
     return ", ".join("'" + i.replace("'", "''") + "'" for i in ids)
 
 
-def _planned_search(query: str, plan: DiaryPlan, k: int, min_score: float) -> list[dict]:
-    """Search for the question and the plan's phrases, inside its dates.
+def _fused_hits(vecs: list, where: str, k: int, min_score: float) -> list[dict]:
+    """Search for several texts and fuse their rank lists by reciprocal rank.
 
-    Each text's rank list is fused by reciprocal rank.  A hit's ``score`` is
-    still its cosine to the *question*, so ``min_score`` reads one scale.
+    A hit's ``score`` is still its cosine to the *question*, so ``min_score``
+    reads one scale.
 
-    :param query: The reader's question.
-    :param plan: The plan.
+    :param vecs: Embedded texts, the question first.
+    :param where: SQL condition on the vector store's rows.
     :param k: Number of hits to return.
     :param min_score: Drop hits whose cosine to the question is below this.
-    :returns: Hits, best-first, each with ``planned`` set; empty when nothing
-        lies in the plan's range.
+    :returns: Hits, best-first, each with ``planned`` set.
     """
     store = _PEPYS_STORE
     if store is None:
         return []
-    where = "kind IN ('chunk', 'section')"
-    if plan.dated:
-        ids = _ids_in_range(plan.date_from, plan.date_to)
-        if not ids:
-            return []
-        where += f" AND id IN ({_id_list_sql(ids)})"
-    vecs = _embedder.embed_texts([query, *plan.queries])
     scores: dict[str, float] = {}
     for vec in vecs:
         for rank, row in enumerate(store.search(vec, k, where=where)):
@@ -382,6 +385,49 @@ def _planned_search(query: str, plan: DiaryPlan, k: int, min_score: float) -> li
     for hit in hits:
         hit["planned"] = True
     return hits
+
+
+def _planned_search(query: str, plan: DiaryPlan, k: int, min_score: float, pick) -> list[dict]:
+    """Search for the question and the plan's phrases, and let the model pick.
+
+    The plan's dates are a guess, so they are not a filter: the search without
+    dates and the search inside them are woven into one list, ``pick`` chooses
+    the entries that answer, and the days those were written on lead the
+    results (see ``diary_plan``).
+
+    :param query: The reader's question.
+    :param plan: The plan.
+    :param k: Number of hits to return.
+    :param min_score: Drop hits whose cosine to the question is below this.
+    :param pick: Given the found hits, returns the positions of those that answer.
+    :returns: Hits, best-first, each with ``planned`` set.
+    """
+    everywhere = "kind IN ('chunk', 'section')"
+
+    def on_days(ids: list[str]) -> str:
+        return f"{everywhere} AND id IN ({_id_list_sql(ids)})"
+
+    vecs = _embedder.embed_texts([query, *plan.queries])
+    plain = _fused_hits(vecs, everywhere, PICK_CANDIDATES, min_score)
+    ids = _ids_in_range(plan.date_from, plan.date_to) if plan.dated else []
+    dated = _fused_hits(vecs, on_days(ids), PICK_CANDIDATES, min_score) if ids else []
+
+    by_id = {h["node_id"]: h for h in [*plain, *dated]}
+    woven = weave([h["node_id"] for h in plain], [h["node_id"] for h in dated], PICK_CANDIDATES)
+    shown = [by_id[i] for i in woven]
+    _attach_diary_fields(shown)  # the model reads each entry's date and text
+    picked = [shown[i] for i in pick(shown)]
+
+    lead = [h["node_id"] for h in picked]
+    days = sorted({date.fromisoformat(h["timestamp"][:10]) for h in picked if h["timestamp"]})
+    if days:
+        # Every passage of a picked day, not only the passage that was shown.
+        same_day = [i for day in days for i in _ids_in_range(day, day)]
+        for hit in _fused_hits(vecs, on_days(same_day), k, min_score):
+            if hit["node_id"] not in lead:
+                by_id.setdefault(hit["node_id"], hit)
+                lead.append(hit["node_id"])
+    return [by_id[i] for i in lead_with(lead, woven, k)]
 
 
 # ---------------------------------------------------------------------------
@@ -420,8 +466,10 @@ def handler(job: dict) -> dict:
     active_synth = _synth_for_backend(inp.get("backend", ""))
     # Pepys writes in period wording, so a question needs the answer model's
     # help to find his entries (see diary_plan).  Only when an answer was asked
-    # for: the model is in use then anyway, and the plan adds about 1 s.
+    # for: the model is in use then anyway, and the plan adds about 1 s.  The
+    # model then picks from the entries found, each shown with its date.
     plan: DiaryPlan | None = None
+    pick = None
     if synthesize:
         t0_plan = time.perf_counter()
         plan = plan_diary_query(active_synth, query, model)
@@ -430,12 +478,22 @@ def handler(job: dict) -> dict:
             f"{plan.date_from}..{plan.date_to} {list(plan.queries)}"
         )
 
+        def pick(found: list[dict]) -> list[int]:
+            t0_pick = time.perf_counter()
+            chosen = pick_diary_entries(active_synth, query, found, model)
+            days = sorted({(found[i]["timestamp"] or "")[:10] for i in chosen})
+            print(
+                f"[query] diary pick in {(time.perf_counter() - t0_pick) * 1000:.0f}ms: "
+                f"{len(chosen)} of {len(found)} entries, days {days}"
+            )
+            return chosen
+
     t0_search = time.perf_counter()
 
     # Semantic-first: rank chunks by their own cosine distance (no graph-hop
     # expansion), so the truly closest diary passages surface on top.
     hits = _semantic_search(
-        query, k=k, min_score=min_score, semantic_floor=semantic_floor, plan=plan
+        query, k=k, min_score=min_score, semantic_floor=semantic_floor, plan=plan, pick=pick
     )
 
     search_ms = (time.perf_counter() - t0_search) * 1000
