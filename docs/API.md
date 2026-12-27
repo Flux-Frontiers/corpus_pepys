@@ -121,6 +121,9 @@ Set `"synthesize": true` to get a generated answer grounded in the retrieved
 passages instead of just the ranked hit list. This requires a local LLM server
 exposing an OpenAI-compatible `/v1/chat/completions` endpoint.
 
+Before it answers, the worker asks the model which of up to 40 entries, each shown
+with its date, answer the question. The days it picks come first in `hits`.
+
 Two backends are supported locally, plus OpenAI. Pick by platform:
 
 | Backend | Platform | Notes |
