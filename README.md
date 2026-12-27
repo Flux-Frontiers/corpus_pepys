@@ -111,7 +111,7 @@ Search needs no LLM. For a narrative answer instead of ranked passages, install
 [Ollama](https://ollama.com) — cross-platform, no API key:
 
 ```bash
-ollama pull qwen3:4b
+ollama pull qwen3:8b
 cp docker/.env.example docker/.env      # then set VLLM_ENDPOINT_URL / VLLM_MODEL
 ```
 

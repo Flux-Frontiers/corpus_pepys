@@ -138,7 +138,7 @@ The chat UI's **Provider** dropdown switches between them per request, so the
 key. Install it, pull a model, and point the worker at it:
 
 ```bash
-ollama pull qwen3:4b
+ollama pull qwen3:8b
 ```
 
 ```bash
@@ -149,7 +149,7 @@ Then in `docker/.env`:
 
 ```bash
 VLLM_ENDPOINT_URL=http://host.docker.internal:11434/v1
-VLLM_MODEL=qwen3:4b
+VLLM_MODEL=qwen3:8b
 VLLM_API_KEY=
 ```
 
@@ -201,7 +201,7 @@ warning rather than failing.
 | Variable | Default | Description |
 |---|---|---|
 | `VLLM_ENDPOINT_URL` | `http://host.docker.internal:8080/v1` | OpenAI-compatible base URL. oMLX `:8080/v1`, Ollama `:11434/v1` — include `/v1` |
-| `VLLM_MODEL` | `Qwen3-4B-Instruct-2507-MLX-8bit` | Model ID used for synthesis. For Ollama use an Ollama tag, e.g. `qwen3:4b` |
+| `VLLM_MODEL` | `Qwen3-8B-MLX-4bit` | Model ID used for synthesis. For Ollama use an Ollama tag, e.g. `qwen3:8b` |
 | `VLLM_API_KEY` | _(empty)_ | Bearer token for the endpoint (your oMLX key; leave empty for Ollama) |
 | `OLLAMA_ENDPOINT` | `http://host.docker.internal:11434/v1` | Used when the chat UI's Provider dropdown is set to *Ollama* |
 | `OPENAI_API_KEY` | _(unset)_ | Required only for the *OpenAI* provider |
