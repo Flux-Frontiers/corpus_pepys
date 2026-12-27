@@ -92,7 +92,7 @@ ranked passages, point the worker at an OpenAI-compatible server.
 **Ollama is the cross-platform choice** and needs no API key:
 
 ```bash
-ollama pull qwen3:4b
+ollama pull qwen3:8b
 cp docker/.env.example docker/.env
 ```
 
@@ -100,7 +100,7 @@ Then in `docker/.env`:
 
 ```bash
 VLLM_ENDPOINT_URL=http://host.docker.internal:11434/v1
-VLLM_MODEL=qwen3:4b
+VLLM_MODEL=qwen3:8b
 VLLM_API_KEY=
 ```
 

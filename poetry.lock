@@ -840,21 +840,21 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.107.0"
+version = "0.108.1"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = true
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 markers = "extra == \"build\""
 files = [
-    {file = "diary_kg-0.107.0-py3-none-any.whl", hash = "sha256:4e1234e8e4493d6fc843e151cc6dc9679c8e50499746b39d9045e01d6a3f9fcc"},
-    {file = "diary_kg-0.107.0.tar.gz", hash = "sha256:17c5e17560be826ee22614c791e85cafbcd483f2bb3cf40ea4cd4e762e4e2d73"},
+    {file = "diary_kg-0.108.1-py3-none-any.whl", hash = "sha256:662ab28600522a9e86422c15a0113a5b60e7d11068f34a1bb57eec5e8f61255e"},
+    {file = "diary_kg-0.108.1.tar.gz", hash = "sha256:0e62ca5ee6bf2d3dedce5cb7c8286774177a703fa9156ddb9ea916836f9e9d91"},
 ]
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-doc-kg = ">=0.31.1"
-kgmodule-utils = {version = ">=0.37.0", extras = ["mcp"]}
+doc-kg = ">=0.33.0"
+kgmodule-utils = {version = ">=0.40.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
 rich = ">=14.3.3,<15"
@@ -891,20 +891,20 @@ files = [
 
 [[package]]
 name = "doc-kg"
-version = "0.32.1"
+version = "0.33.0"
 description = "A tool to build a semantically searchable knowledge graph from markdown and text documents"
 optional = true
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 markers = "extra == \"build\""
 files = [
-    {file = "doc_kg-0.32.1-py3-none-any.whl", hash = "sha256:0bba720c9a0dbdf9ff9c58c54a3acb9cd39359f14cdc35ba24d2892614acceac"},
-    {file = "doc_kg-0.32.1.tar.gz", hash = "sha256:f1709708d4b72507ab07d3c78181a57776fd37e22fc702982ed464c1803908d9"},
+    {file = "doc_kg-0.33.0-py3-none-any.whl", hash = "sha256:fcade4a5bcc64e4117608ec17e4b1f15f0bba7901fd0dc3ccd83f78d3b1a0b1b"},
+    {file = "doc_kg-0.33.0.tar.gz", hash = "sha256:a1118de7c46662d9e280e4d33d35ee9438477bc88e523d390098af3f672ac8cc"},
 ]
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.37.0", extras = ["mcp", "pdf", "semantic"]}
+kgmodule-utils = {version = ">=0.40.0", extras = ["mcp", "pdf", "semantic"]}
 pyyaml = ">=6.0.0"
 rich = ">=14.3.3,<15"
 tqdm = ">=4.60"
@@ -1565,14 +1565,14 @@ torch = ["torch"]
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.39.1"
+version = "0.40.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 files = [
-    {file = "kgmodule_utils-0.39.1-py3-none-any.whl", hash = "sha256:9d0b5dcc3348406de64c8a42db0a4bbb5a2fb8e64faf951487b041083b854241"},
-    {file = "kgmodule_utils-0.39.1.tar.gz", hash = "sha256:e92e8d23f29a0d4f6dd01431f53a317a592eee792dcaed7bd72b0922a4080e45"},
+    {file = "kgmodule_utils-0.40.0-py3-none-any.whl", hash = "sha256:e4bcd06e787c25c4cbdeeaa498eb0655b5bb89d6dad385f839819a5cecf8277a"},
+    {file = "kgmodule_utils-0.40.0.tar.gz", hash = "sha256:67e19182d414da8002e37fa8c267d7f7950234102927e88e6dec3a51e90860a3"},
 ]
 
 [package.dependencies]

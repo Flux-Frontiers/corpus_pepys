@@ -91,7 +91,7 @@ running and the **Generate answer** toggle on.
 Windows with no API key:
 
 ```bash
-ollama pull qwen3:4b
+ollama pull qwen3:8b
 cp docker/.env.example docker/.env
 ```
 
@@ -99,7 +99,7 @@ Then set these in `docker/.env` and restart the worker (`make down && make up`):
 
 ```bash
 VLLM_ENDPOINT_URL=http://host.docker.internal:11434/v1
-VLLM_MODEL=qwen3:4b
+VLLM_MODEL=qwen3:8b
 VLLM_API_KEY=
 ```
 

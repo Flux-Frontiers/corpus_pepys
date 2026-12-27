@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The default answer model is Qwen3 8B** (`Qwen3-8B-MLX-4bit` on oMLX,
+  `qwen3:8b` on Ollama), in place of Qwen3 4B. On 33 Pepys questions with known
+  dates it found the right day for 22, against 18. A `docker/.env` that sets
+  `VLLM_MODEL` keeps its own choice.
+- **The lock and the worker image** move to kgmodule-utils 0.40.0, doc-kg 0.33.0
+  and diary-kg 0.108.1.
+
 ### Fixed
 
 - **A wrong date guess no longer hides the right day.** Before searching, the
