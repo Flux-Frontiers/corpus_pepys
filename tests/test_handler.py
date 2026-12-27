@@ -10,12 +10,14 @@ and replace a synthesizer only where a test would otherwise call an LLM.
 
 from __future__ import annotations
 
+import json
 import shutil
 import sqlite3
 
 import handler  # docker/ is on sys.path via conftest
 import pytest
 from conftest import PEPYS_ENTRIES, PEPYS_INDEX, KeywordEmbedder, cosine
+from diary_plan import PICK_SYSTEM
 
 FIRE = PEPYS_ENTRIES[2][3][0]
 PLAGUE = PEPYS_ENTRIES[1][3][0]
@@ -322,27 +324,58 @@ class TestSynthesis:
         assert result["hits"][0]["content"] == FIRE
         assert result["synthesis_ms"] is not None
 
-    def test_a_dated_plan_puts_the_entries_in_its_range_first(self, monkeypatch):
-        """The model dates the question to the plague year: its entry leads, though "fire" matches the fire."""
+    @staticmethod
+    def _plan_then_pick(monkeypatch, plan: str, pick):
+        """A model that replies with ``plan``, then picks the entries whose text has ``pick``."""
         synth = RecordingSynth()
-        synth.complete = lambda messages, **kw: (
-            '{"queries": [], "date_from": "1665-01-01", "date_to": "1665-12-31"}'
-        )
-        monkeypatch.setattr(handler, "_text_synth", synth)
-        result = _call(query="fire", synthesize=True, k=3)
-        assert result["hits"][0]["content"] == PLAGUE
-        assert result["hits"][0]["planned"] is True
-        assert not result["hits"][1].get("planned")  # the plain search fills the rest
+        shown: list[dict] = []
 
-    def test_a_plan_with_no_entries_in_range_keeps_the_plain_search(self, monkeypatch):
-        synth = RecordingSynth()
-        synth.complete = lambda messages, **kw: (
-            '{"date_from": "1700-01-01", "date_to": "1700-12-31"}'
-        )
+        def complete(messages, **kwargs):
+            if messages[0]["content"] != PICK_SYSTEM:
+                return plan
+            rows = messages[1]["content"].split("Entries:\n")[1].splitlines()
+            shown.extend(json.loads(row) for row in rows)
+            return json.dumps({"ids": [r["id"] for r in shown if pick and pick in r["text"]]})
+
+        synth.complete = complete
         monkeypatch.setattr(handler, "_text_synth", synth)
+        return shown
+
+    def test_a_wrong_date_guess_does_not_hide_the_right_day(self, monkeypatch):
+        """The model guesses the plague year for the fire: it still sees the fire's entry and picks it."""
+        shown = self._plan_then_pick(
+            monkeypatch,
+            '{"queries": [], "date_from": "1665-01-01", "date_to": "1665-12-31"}',
+            pick="great fire",
+        )
+        result = _call(query="fire", synthesize=True, k=3)
+        assert result["hits"][0]["content"] == FIRE
+        assert result["hits"][0]["planned"] is True
+        assert {"date": "1666-09-02", "text": FIRE}.items() <= shown[0].items()
+
+    def test_every_passage_of_a_picked_day_leads(self, monkeypatch):
+        """One passage of 12 March 1660 is picked; the day's other passage comes with it."""
+        self._plan_then_pick(monkeypatch, '{"queries": ["the office"]}', pick="Navy Office")
+        result = _call(query="fire", synthesize=True, k=4)
+        assert [h["content"] for h in result["hits"][:2]] == [NAVY, DINNER]
+
+    def test_no_pick_keeps_the_woven_order(self, monkeypatch):
+        """The model picks nothing: the search without dates still leads, the guess follows."""
+        self._plan_then_pick(
+            monkeypatch,
+            '{"queries": [], "date_from": "1665-01-01", "date_to": "1665-12-31"}',
+            pick=None,
+        )
+        result = _call(query="fire", synthesize=True, k=4)
+        assert result["hits"][0]["content"] == FIRE
+        assert PLAGUE in [h["content"] for h in result["hits"]]
+
+    def test_a_guess_with_no_entries_in_range_keeps_the_plain_search(self, monkeypatch):
+        self._plan_then_pick(
+            monkeypatch, '{"date_from": "1700-01-01", "date_to": "1700-12-31"}', pick=None
+        )
         result = _call(query="the great fire", synthesize=True)
         assert result["hits"][0]["content"] == FIRE
-        assert not any(h.get("planned") for h in result["hits"])
 
     def test_no_plan_without_synthesis(self, monkeypatch):
         synth = RecordingSynth()

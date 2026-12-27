@@ -4,7 +4,16 @@ from __future__ import annotations
 
 from datetime import date
 
-from diary_plan import DiaryPlan, parse_plan, plan_diary_query  # docker/ via conftest
+from diary_plan import (  # docker/ via conftest
+    PICK_LEAD,
+    DiaryPlan,
+    lead_with,
+    parse_pick,
+    parse_plan,
+    pick_diary_entries,
+    plan_diary_query,
+    weave,
+)
 
 GOOD = (
     '{"queries": ["the burning of the City", "the fire by the bridge"], '
@@ -57,3 +66,25 @@ def test_plan_uses_the_request_model_at_temperature_zero():
 
 def test_a_failing_model_never_raises():
     assert plan_diary_query(_Synth(exc=RuntimeError("down")), "x") == DiaryPlan()
+
+
+def test_weave_takes_two_undated_then_one_dated_without_repeats():
+    assert weave(["a", "b", "c", "d"], ["x", "a", "y"], 6) == ["a", "b", "x", "c", "d", "y"]
+    assert weave(["a", "b"], [], 5) == ["a", "b"]
+
+
+def test_picks_lead_but_never_fill_every_place():
+    picked = [f"p{i}" for i in range(PICK_LEAD + 3)]
+    out = lead_with(picked, ["w1", "p0", "w2"], 12)
+    assert out == [*picked[:PICK_LEAD], "w1", "w2"]
+
+
+def test_pick_reply_is_read_strictly():
+    assert parse_pick('Sure: {"ids": [3, 1, 3, 0, 9, true, "2"]}', 4) == [2, 0]
+    for reply in (None, "", "no json", '{"ids": 3}', "{bad}"):
+        assert parse_pick(reply, 4) == []
+
+
+def test_a_failing_pick_never_raises():
+    hits = [{"timestamp": "1666-09-02T08:00", "content": "fire"}]
+    assert pick_diary_entries(_Synth(exc=RuntimeError("down")), "x", hits) == []
