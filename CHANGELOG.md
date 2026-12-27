@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
 ### Changed
 
 - **The default answer model is Qwen3 8B** (`Qwen3-8B-MLX-4bit` on oMLX,
