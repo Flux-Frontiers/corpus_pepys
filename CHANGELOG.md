@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The diary planner is the shared one, `kg_utils.retrieval.diary_plan`. The
+  worker keeps its prompts. Plans and picks are unchanged. The lock and the
+  worker image move to kgmodule-utils 0.41.0, which is now the floor.
+
 ## [0.11.0] - 2026-12-27
 
 ### Changed
