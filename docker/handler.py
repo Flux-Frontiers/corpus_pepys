@@ -64,15 +64,9 @@ from datetime import date
 from pathlib import Path
 
 import runpod
-from diary_plan import (
-    PICK_CANDIDATES,
-    DiaryPlan,
-    lead_with,
-    pick_diary_entries,
-    plan_diary_query,
-    weave,
-)
+from diary_plan import pick_diary_entries, plan_diary_query
 from imagewright import ImageBackend, ImageConfig, ImageSynthesizer, image_config_from_env
+from kg_utils.retrieval.diary_plan import PICK_CANDIDATES, DiaryPlan, lead_with, weave
 from kg_utils.synthesis import text_synth_for_backend, text_synthesizer_from_env
 from kg_utils.worker import handle_aux_ops
 
@@ -321,7 +315,7 @@ def _semantic_search(
     # reads the plain search; a plan cannot make an irrelevant question relevant.
     if semantic_floor > 0.0 and hits and hits[0]["score"] < semantic_floor:
         return []
-    if plan is not None and (plan.queries or plan.dated):
+    if plan is not None and (plan.queries or plan.filtered):
         planned = _planned_search(query, plan, k, min_score, pick)
         if planned:
             seen = {h["node_id"] for h in planned}
@@ -409,7 +403,7 @@ def _planned_search(query: str, plan: DiaryPlan, k: int, min_score: float, pick)
 
     vecs = _embedder.embed_texts([query, *plan.queries])
     plain = _fused_hits(vecs, everywhere, PICK_CANDIDATES, min_score)
-    ids = _ids_in_range(plan.date_from, plan.date_to) if plan.dated else []
+    ids = _ids_in_range(plan.date_from, plan.date_to) if plan.filtered else []
     dated = _fused_hits(vecs, on_days(ids), PICK_CANDIDATES, min_score) if ids else []
 
     by_id = {h["node_id"]: h for h in [*plain, *dated]}
