@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-29
+
 ### Security
 
 - **pyarrow 26.0.1** in the lock, for CVE-2026-111497 (critical), a flaw in
@@ -17,6 +19,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The diary planner is the shared one, `kg_utils.retrieval.diary_plan`. The
   worker keeps its prompts. Plans and picks are unchanged. The lock and the
   worker image move to kgmodule-utils 0.41.0, which is now the floor.
+- The lock and the worker image move to doc-kg 0.35.1 and diary-kg 0.109.0. The
+  lock also carries imagewright 0.3.0. The index needs no rebuild.
 
 ## [0.11.0] - 2026-12-27
 
