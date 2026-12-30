@@ -840,20 +840,20 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.108.1"
+version = "0.109.0"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = true
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 markers = "extra == \"build\""
 files = [
-    {file = "diary_kg-0.108.1-py3-none-any.whl", hash = "sha256:662ab28600522a9e86422c15a0113a5b60e7d11068f34a1bb57eec5e8f61255e"},
-    {file = "diary_kg-0.108.1.tar.gz", hash = "sha256:0e62ca5ee6bf2d3dedce5cb7c8286774177a703fa9156ddb9ea916836f9e9d91"},
+    {file = "diary_kg-0.109.0-py3-none-any.whl", hash = "sha256:2463cdb1071e171e06e6da5a7acb7c267a9932f54d0b86d89eab3536cfae6a42"},
+    {file = "diary_kg-0.109.0.tar.gz", hash = "sha256:9fff639dd44b816e4f947e964f0c8bdca2aece5b68a6eea8adf441bd5cd34f55"},
 ]
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-doc-kg = ">=0.33.0"
+doc-kg = ">=0.34.0"
 kgmodule-utils = {version = ">=0.40.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
@@ -891,15 +891,15 @@ files = [
 
 [[package]]
 name = "doc-kg"
-version = "0.33.0"
+version = "0.35.1"
 description = "A tool to build a semantically searchable knowledge graph from markdown and text documents"
 optional = true
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 markers = "extra == \"build\""
 files = [
-    {file = "doc_kg-0.33.0-py3-none-any.whl", hash = "sha256:fcade4a5bcc64e4117608ec17e4b1f15f0bba7901fd0dc3ccd83f78d3b1a0b1b"},
-    {file = "doc_kg-0.33.0.tar.gz", hash = "sha256:a1118de7c46662d9e280e4d33d35ee9438477bc88e523d390098af3f672ac8cc"},
+    {file = "doc_kg-0.35.1-py3-none-any.whl", hash = "sha256:ae9b9d61b2a5b43c77bffe1e8e8cf3402dc319f27c9cd3d46ea818e804d9b5f0"},
+    {file = "doc_kg-0.35.1.tar.gz", hash = "sha256:9ce6beefba4648417f868c5fd7f1e939e222b6902c837892487e9fc0febf626d"},
 ]
 
 [package.dependencies]
@@ -1256,14 +1256,14 @@ all = ["mypy (>=1.11.2)", "pytest (>=8.3.2)", "ruff (>=0.6.2)"]
 
 [[package]]
 name = "imagewright"
-version = "0.2.0"
-description = "Image generation over one HTTP contract: a client, local FLUX and SDXL servers, and an MCP tool"
+version = "0.3.0"
+description = "Image generation over one HTTP contract: a client, local FLUX, SDXL and Qwen servers, and an MCP tool"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main"]
 files = [
-    {file = "imagewright-0.2.0-py3-none-any.whl", hash = "sha256:47d092fe205c6b5f0aa9df082131a8637cea9ff1e02064a3db3c1441a54b1e48"},
-    {file = "imagewright-0.2.0.tar.gz", hash = "sha256:819aa8855ab2464f6757072d5d264537c2ef669b5d599312e80f0e57576b9d07"},
+    {file = "imagewright-0.3.0-py3-none-any.whl", hash = "sha256:aacc928b48f87951041babc34997cc0f121e3ad9cd07297d3e08e988bfb84be2"},
+    {file = "imagewright-0.3.0.tar.gz", hash = "sha256:839bcd66a130094e4c19654c652c563bcf7ced62e8acc1f0b79c9cb60af466c6"},
 ]
 
 [package.dependencies]
