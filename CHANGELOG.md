@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- **pyarrow 26.0.1** in the lock, for CVE-2026-111497 (critical), a flaw in
+  the Brotli decoder it carries, fixed in 26.0.1. Streamlit brings it in.
+
 ### Changed
 
 - The diary planner is the shared one, `kg_utils.retrieval.diary_plan`. The
