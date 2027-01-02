@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The lock and the worker image's pins move to doc-kg 0.36.0 and kgmodule-utils
+  0.42.0.
+
 ## [0.11.1] - 2026-12-29
 
 ### Security

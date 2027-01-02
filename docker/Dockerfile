@@ -76,8 +76,8 @@ RUN pip install --no-cache-dir --no-deps --index-url https://download.pytorch.or
 # They also move as a SET — diary-kg 0.96.0 requires doc-kg>=0.20.0 and
 # kgmodule-utils>=0.9.0, and these are `==` pins, so a stale one is a hard
 # resolution failure at build time rather than a silent upgrade at runtime.
-ARG KGMODULE_UTILS_VERSION=0.41.0
-ARG DOC_KG_VERSION=0.35.1
+ARG KGMODULE_UTILS_VERSION=0.42.0
+ARG DOC_KG_VERSION=0.36.0
 ARG DIARY_KG_VERSION=0.109.0
 RUN pip install --no-cache-dir \
     "runpod>=1.7.0" \
